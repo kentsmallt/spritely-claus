@@ -29,15 +29,15 @@ echo "==> [3/6] Uploading bundle into Sprite..."
 
 echo "==> [4/6] Installing app & persistent disk directory inside Sprite..."
 "$FLY_BIN" sprites exec -o "$ORG" -s "$SPRITE" -- sh -lc '
-  mkdir -p /opt/spritely-claus /var/lib/spritely-claus
-  tar -xzf /tmp/spritely-claus.tar.gz -C /opt/spritely-claus
+  mkdir -p /home/sprite/spritely-claus /home/sprite/spritely-claus-data
+  tar -xzf /tmp/spritely-claus.tar.gz -C /home/sprite/spritely-claus
   rm -f /tmp/spritely-claus.tar.gz
-  cd /opt/spritely-claus && python3 -m spritely_claus --audit
+  cd /home/sprite/spritely-claus && python3 -m spritely_claus --audit
 '
 
 echo "==> [5/6] Registering public HTTP service on port 8080..."
 "$FLY_BIN" sprites services register -o "$ORG" -s "$SPRITE" http --port 8080 -- \
-  sh -lc 'cd /opt/spritely-claus && SPRITELY_DB_PATH=/var/lib/spritely-claus/memory.db python3 -m spritely_claus'
+  sh -lc 'cd /home/sprite/spritely-claus && SPRITELY_DB_PATH=/home/sprite/spritely-claus-data/memory.db python3 -m spritely_claus'
 "$FLY_BIN" sprites config update -o "$ORG" "$SPRITE" --url-auth public
 
 echo "==> [6/6] Checking Sprite info and attached Sprites 2 connectors..."
